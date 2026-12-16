@@ -1,28 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260">
   <defs>
     <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#f7f7f8"/>
+      <stop offset="100%" stop-color="#fafafa"/>
     </linearGradient>
-    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="130%">
-      <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#000000" flood-opacity="0.06"/>
-    </filter>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e5e5e5"/>
+    </pattern>
   </defs>
 
-  <rect width="1200" height="360" rx="18" fill="url(#bgGrad)"/>
-  <rect x="0.5" y="0.5" width="1199" height="359" rx="18" fill="none" stroke="#e9e9e9"/>
-
-  <!-- Subtle background dot grid -->
-  <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
-    <circle cx="2" cy="2" r="1" fill="#e5e5e5"/>
-  </pattern>
-  <rect width="1200" height="360" rx="18" fill="url(#dots)" opacity="0.55"/>
-
-  <!-- Central clean card -->
-  <rect x="110" y="54" width="980" height="252" rx="14" fill="#ffffff" stroke="#e9e9e9" filter="url(#cardShadow)"/>
+  <rect width="1200" height="260" rx="14" fill="url(#bgGrad)"/>
+  <rect width="1200" height="260" rx="14" fill="url(#dots)" opacity="0.45"/>
+  <rect x="0.5" y="0.5" width="1199" height="259" rx="14" fill="none" stroke="#e9e9e9"/>
 
   <!-- LINUX DO Tri-band Logo -->
-  <g transform="translate(178, 128)">
+  <g transform="translate(88, 78)">
     <circle cx="52" cy="52" r="50" fill="#ffffff" stroke="#efefef" stroke-width="1.5"/>
     <circle cx="52" cy="52" r="45.5" fill="#f0f0f0"/>
     <path d="M11.6 31.1 A45.5 45.5 0 0 1 92.4 31.1 Z" fill="#1c1c1e"/>
@@ -30,24 +22,24 @@
   </g>
 
   <!-- Title & Tagline -->
-  <text x="312" y="162" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="44" font-weight="700" fill="#2b2b2d" letter-spacing="0.5">LINUX DO Shot</text>
-  <text x="314" y="206" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="20" font-weight="400" fill="#646464">克制、原生、纯白底的 LINUX DO 帖子截图导出插件</text>
+  <text x="232" y="112" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="46" font-weight="700" fill="#2b2b2d" letter-spacing="0.5">LINUX DO Shot</text>
+  <text x="234" y="154" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="21" font-weight="400" fill="#646464">克制、原生、纯白底的 LINUX DO 帖子截图导出插件</text>
 
   <!-- Minimal Feature Pills -->
-  <g transform="translate(314, 232)" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="500">
-    <rect x="0" y="0" width="116" height="30" rx="6" fill="#f8f8f8" stroke="#e9e9e9"/>
-    <text x="58" y="20" text-anchor="middle" fill="#4d4d4d">Chrome / Edge</text>
+  <g transform="translate(234, 180)" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="500">
+    <rect x="0" y="0" width="122" height="32" rx="6" fill="#f5f5f6" stroke="#e5e5e5"/>
+    <text x="61" y="21" text-anchor="middle" fill="#4d4d4d">Chrome / Edge</text>
 
-    <rect x="128" y="0" width="96" height="30" rx="6" fill="#f8f8f8" stroke="#e9e9e9"/>
-    <text x="176" y="20" text-anchor="middle" fill="#4d4d4d">Firefox</text>
+    <rect x="134" y="0" width="98" height="32" rx="6" fill="#f5f5f6" stroke="#e5e5e5"/>
+    <text x="183" y="21" text-anchor="middle" fill="#4d4d4d">Firefox</text>
 
-    <rect x="236" y="0" width="118" height="30" rx="6" fill="#f8f8f8" stroke="#e9e9e9"/>
-    <text x="295" y="20" text-anchor="middle" fill="#4d4d4d">纯白原生排版</text>
+    <rect x="244" y="0" width="124" height="32" rx="6" fill="#f5f5f6" stroke="#e5e5e5"/>
+    <text x="306" y="21" text-anchor="middle" fill="#4d4d4d">纯白原生排版</text>
 
-    <rect x="366" y="0" width="118" height="30" rx="6" fill="#f8f8f8" stroke="#e9e9e9"/>
-    <text x="425" y="20" text-anchor="middle" fill="#4d4d4d">多楼层自由拼图</text>
+    <rect x="380" y="0" width="124" height="32" rx="6" fill="#f5f5f6" stroke="#e5e5e5"/>
+    <text x="442" y="21" text-anchor="middle" fill="#4d4d4d">多楼层自由拼图</text>
 
-    <rect x="496" y="0" width="118" height="30" rx="6" fill="#fff8e6" stroke="#fde29b"/>
-    <text x="555" y="20" text-anchor="middle" fill="#9a6700">无水印防追踪</text>
+    <rect x="516" y="0" width="124" height="32" rx="6" fill="#fff8e6" stroke="#fde29b"/>
+    <text x="578" y="21" text-anchor="middle" fill="#9a6700">无水印防追踪</text>
   </g>
 </svg>
