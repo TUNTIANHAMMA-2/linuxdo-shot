@@ -81,15 +81,22 @@
     return '';
   }
 
+  // Pre-compiled patterns for fast-path sanitization
+  const INVISIBLE_QUICK_RE = /[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u180E\u00AD]/;
+  const INVISIBLE_STRIP_RE = /[\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u180E\u00AD]/g;
+  const ZWJ_STANDALONE_RE = /(^|[^\uD800-\uDBFF\uDC00-\uDFFF\uFE0F\u2600-\u27BF])\u200D+(?![\uD800-\uDBFF\uDC00-\uDFFF\uFE0F\u2600-\u27BF])/g;
+  const HIDDEN_STYLE_RE = /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:\.0+)?(?:\s*;|\s*$)|font-size\s*:\s*0(?:px|em|rem|pt|%)?(?:\s*;|\s*$)|color\s*:\s*(?:transparent|rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*0(?:\.0+)?\s*\)))/i;
+  const JS_URI_RE = /^\s*javascript:/i;
+
   /**
    * Strips invisible zero-width / format watermark characters while preserving
    * ZWJ (\u200D) inside compound emoji sequences (e.g. 👨‍👩‍👧).
    */
   function stripInvisibleChars(str) {
     if (!str) return '';
-    return String(str)
-      .replace(/[\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u180E\u00AD]/g, '')
-      .replace(/(^|[^\uD800-\uDBFF\uDC00-\uDFFF\uFE0F\u2600-\u27BF])\u200D+(?![\uD800-\uDBFF\uDC00-\uDFFF\uFE0F\u2600-\u27BF])/g, '$1');
+    const s = String(str);
+    if (!INVISIBLE_QUICK_RE.test(s)) return s;
+    return s.replace(INVISIBLE_STRIP_RE, '').replace(ZWJ_STANDALONE_RE, '$1');
   }
 
   function isHiddenWatermarkElement(el) {
@@ -100,25 +107,42 @@
     }
     if (el.hasAttribute?.('hidden')) return true;
 
-    const style = (el.getAttribute?.('style') || '').toLowerCase();
-    if (!style) return false;
-
-    return /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:\.0+)?(?:\s*;|\s*$)|font-size\s*:\s*0(?:px|em|rem|pt|%)?(?:\s*;|\s*$)|color\s*:\s*(?:transparent|rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*0(?:\.0+)?\s*\)))/i.test(style);
+    const style = el.getAttribute?.('style');
+    return Boolean(style && HIDDEN_STYLE_RE.test(style));
   }
 
-  function stripHiddenAndZeroWidth(node) {
+  function stripSafeAttributes(el) {
+    const attrs = el.attributes;
+    if (!attrs || attrs.length === 0) return;
+    for (let i = attrs.length - 1; i >= 0; i--) {
+      const attr = attrs[i];
+      const name = attr.name.toLowerCase();
+      if (name.startsWith('on')) {
+        el.removeAttribute(attr.name);
+      } else if ((name === 'href' || name === 'src') && JS_URI_RE.test(attr.value)) {
+        el.removeAttribute(attr.name);
+      }
+    }
+  }
+
+  function stripHiddenAndZeroWidth(node, sanitizeAttrs = false) {
     if (!node) return;
     if (node.nodeType === 3) {
       const cleaned = stripInvisibleChars(node.nodeValue);
       if (cleaned !== node.nodeValue) node.nodeValue = cleaned;
       return;
     }
+    if (node.nodeType === 1 && sanitizeAttrs) {
+      stripSafeAttributes(node);
+    }
     const children = Array.from(node.childNodes || []);
     for (const child of children) {
-      if (child.nodeType === 1 && isHiddenWatermarkElement(child)) {
+      if (child.nodeType === 8) {
+        child.remove();
+      } else if (child.nodeType === 1 && isHiddenWatermarkElement(child)) {
         child.remove();
       } else {
-        stripHiddenAndZeroWidth(child);
+        stripHiddenAndZeroWidth(child, sanitizeAttrs);
       }
     }
   }
@@ -396,17 +420,6 @@
     ];
     clone.querySelectorAll(removeSelectors.join(',')).forEach((el) => el.remove());
 
-    clone.querySelectorAll('*').forEach((el) => {
-      for (const attr of Array.from(el.attributes)) {
-        const name = attr.name.toLowerCase();
-        if (name.startsWith('on')) {
-          el.removeAttribute(attr.name);
-        } else if ((name === 'href' || name === 'src') && /^\s*javascript:/i.test(attr.value)) {
-          el.removeAttribute(attr.name);
-        }
-      }
-    });
-
     inlineSvgSprites(clone, doc);
 
     clone.querySelectorAll('picture').forEach((pic) => {
@@ -455,7 +468,8 @@
       clone.querySelectorAll('details').forEach((d) => d.setAttribute('open', 'open'));
     }
 
-    stripHiddenAndZeroWidth(clone);
+    // Single combined pass: strips on*/javascript: attributes, HTML comments, hidden watermark nodes, and zero-width chars
+    stripHiddenAndZeroWidth(clone, true);
 
     return clone.innerHTML;
   }

@@ -258,6 +258,7 @@
 
     let busy = false;
     let toastTimer = null;
+    let lastCssWidth = null;
 
     // Lock background page scroll so Discourse does not cloak behind the modal
     prevHtmlOverflow = document.documentElement.style.overflow;
@@ -379,7 +380,10 @@
     }
 
     function renderPreview() {
-      cardStyleEl.textContent = root.LShotTokens.buildCardCss(settings, nativeTokens);
+      if (lastCssWidth !== settings.width) {
+        lastCssWidth = settings.width;
+        cardStyleEl.textContent = root.LShotTokens.buildCardCss(settings, nativeTokens);
+      }
       const stageEl = root.LShotCardBuilder.buildCardElement(topicMeta, snapshots, settings, document);
       previewMount.innerHTML = '';
       previewMount.appendChild(stageEl);

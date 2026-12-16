@@ -15,14 +15,34 @@
 
   let selecting = false;
   let currentTopicId = '';
-  let scanScheduled = false;
+  let scanTimer = null;
+  let scanRaf = false;
   let barHost = null;
   let barShadow = null;
   let barBusy = false;
   let barToastTimer = null;
+  let lastStyledSibling = null;
 
+  // Track already-injected post elements without repeated DOM queries
+  const injectedPosts = new WeakSet();
   // Map<postNumber, ImmutablePostSnapshot>
   const selectedPosts = new Map();
+
+  function refreshMountedSnapshots() {
+    for (const postNumber of selectedPosts.keys()) {
+      const el = document.getElementById(`post_${postNumber}`)?.closest('.topic-post')
+        || document.querySelector(`.topic-post[data-post-number="${postNumber}"]`);
+      if (el && root.LShotExtractor.isPostMounted(el)) {
+        const fresh = root.LShotExtractor.extractPost(
+          el,
+          { expandDetails: true },
+          document,
+          window.location
+        );
+        if (fresh) selectedPosts.set(postNumber, fresh);
+      }
+    }
+  }
 
   function getSortedSnapshots() {
     return Array.from(selectedPosts.values()).sort((a, b) => a.postNumber - b.postNumber);
@@ -98,42 +118,36 @@
   function injectFloorCheckboxes() {
     const posts = document.querySelectorAll('.post-stream .topic-post, .topic-post');
     posts.forEach((postEl) => {
-      if (!root.LShotExtractor.isPostMounted(postEl)) return;
       const postNumber = root.LShotExtractor.extractPostNumber(postEl);
+      if (!injectedPosts.has(postEl)) {
+        if (!root.LShotExtractor.isPostMounted(postEl)) return;
+        const metaContainer = postEl.querySelector('.topic-meta-data .post-infos')
+          || postEl.querySelector('.topic-meta-data');
+        if (metaContainer && !metaContainer.querySelector(`[${CHECK_ATTR}]`)) {
+          const label = document.createElement('label');
+          label.className = 'lshot-floor-select';
+          label.setAttribute(CHECK_ATTR, '1');
+          label.title = `勾选第 #${postNumber} 楼`;
 
-      const metaContainer = postEl.querySelector('.topic-meta-data .post-infos')
-        || postEl.querySelector('.topic-meta-data');
-      if (metaContainer && !metaContainer.querySelector(`[${CHECK_ATTR}]`)) {
-        const label = document.createElement('label');
-        label.className = 'lshot-floor-select';
-        label.setAttribute(CHECK_ATTR, '1');
-        label.title = `勾选第 #${postNumber} 楼`;
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.setAttribute('aria-label', `选择第 ${postNumber} 楼`);
 
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.setAttribute('aria-label', `选择第 ${postNumber} 楼`);
+          label.appendChild(checkbox);
+          label.addEventListener('click', (e) => e.stopPropagation());
+          checkbox.addEventListener('change', (e) => {
+            e.stopPropagation();
+            toggleFloorSelection(postEl, checkbox.checked);
+          });
 
-        label.appendChild(checkbox);
-        label.addEventListener('click', (e) => e.stopPropagation());
-        checkbox.addEventListener('change', (e) => {
-          e.stopPropagation();
-          toggleFloorSelection(postEl, checkbox.checked);
-        });
-
-        metaContainer.appendChild(label);
+          metaContainer.appendChild(label);
+        }
+        injectedPosts.add(postEl);
       }
 
-      // Keep selected snapshot up-to-date while mounted (e.g. if boosts finish hydrating)
-      if (selecting && selectedPosts.has(postNumber)) {
-        const fresh = root.LShotExtractor.extractPost(
-          postEl,
-          { expandDetails: true },
-          document,
-          window.location
-        );
-        if (fresh) selectedPosts.set(postNumber, fresh);
+      if (selecting) {
+        syncPostDomState(postEl, postNumber);
       }
-      syncPostDomState(postEl, postNumber);
     });
   }
 
@@ -175,8 +189,10 @@
     }
 
     // Match exact dimensions, border, radius, and color of sibling Discourse timeline buttons (reply / bell)
+    // Cache sibling element reference to avoid forced reflows on every DOM mutation
     const siblingBtn = controls.querySelector('button:not([' + TIMELINE_BTN_ATTR + '])');
-    if (siblingBtn) {
+    if (siblingBtn && siblingBtn !== lastStyledSibling) {
+      lastStyledSibling = siblingBtn;
       const rect = siblingBtn.getBoundingClientRect();
       if (rect.height >= 28 && rect.height <= 48) {
         btn.style.height = `${Math.round(rect.height)}px`;
@@ -364,6 +380,7 @@
     barBusy = true;
     renderSelectionBar();
 
+    refreshMountedSnapshots();
     const snapshots = getSortedSnapshots();
     const topicMeta = root.LShotExtractor.extractTopicMeta(document, window.location);
     const settings = await root.LShotAPI.getSettings();
@@ -477,6 +494,7 @@
   }
 
   function openPreviewWithCurrentSelection() {
+    refreshMountedSnapshots();
     const snapshots = getSortedSnapshots();
     if (snapshots.length === 0) return;
     root.LShotStudio.openStudio(snapshots, {
@@ -566,15 +584,17 @@
   }
 
   function scan() {
-    scanScheduled = false;
+    scanRaf = false;
     if (!root.LShotExtractor.isTopicPage(window.location)) {
       if (selecting) exitSelectionMode();
       currentTopicId = '';
+      lastStyledSibling = null;
       return;
     }
     const tid = root.LShotExtractor.parseTopicId(window.location);
     if (currentTopicId && tid && tid !== currentTopicId) {
       if (selecting) exitSelectionMode();
+      lastStyledSibling = null;
     }
     currentTopicId = tid;
     injectFloorCheckboxes();
@@ -582,24 +602,52 @@
   }
 
   function scheduleScan() {
-    if (scanScheduled) return;
-    scanScheduled = true;
-    requestAnimationFrame(scan);
+    if (scanTimer || scanRaf) return;
+    scanTimer = setTimeout(() => {
+      scanTimer = null;
+      if (scanRaf) return;
+      scanRaf = true;
+      requestAnimationFrame(scan);
+    }, 60);
   }
 
-  const observer = new MutationObserver(scheduleScan);
-  observer.observe(document.documentElement, {
+  function isOwnMutation(mutations) {
+    for (const m of mutations) {
+      const target = m.target;
+      if (target && target.nodeType === 1) {
+        if (target.id === 'lshot-studio-host' || target.id === 'lshot-selection-bar-host') continue;
+        if (target.classList?.contains('lshot-timeline-btn') || target.classList?.contains('lshot-floor-select')) continue;
+      }
+      if (m.addedNodes && m.addedNodes.length > 0) {
+        let allOwn = true;
+        for (const n of m.addedNodes) {
+          if (n.nodeType !== 1) continue;
+          if (
+            n.id !== 'lshot-studio-host' &&
+            n.id !== 'lshot-selection-bar-host' &&
+            !n.classList?.contains('lshot-timeline-btn') &&
+            !n.classList?.contains('lshot-floor-select')
+          ) {
+            allOwn = false;
+            break;
+          }
+        }
+        if (allOwn) continue;
+      }
+      return false;
+    }
+    return true;
+  }
+
+  const observer = new MutationObserver((mutations) => {
+    if (!isOwnMutation(mutations)) {
+      scheduleScan();
+    }
+  });
+  observer.observe(document.body || document.documentElement, {
     childList: true,
     subtree: true,
   });
-
-  let lastHref = window.location.href;
-  setInterval(() => {
-    if (window.location.href !== lastHref) {
-      lastHref = window.location.href;
-      scheduleScan();
-    }
-  }, 600);
 
   window.addEventListener('popstate', scheduleScan);
 

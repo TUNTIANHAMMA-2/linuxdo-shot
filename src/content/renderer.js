@@ -8,6 +8,18 @@
   // Safe max canvas dimension across Chrome & Firefox
   const MAX_CANVAS_SIDE = 15000;
   const MAX_CANVAS_AREA = 64 * 1024 * 1024; // 64MP
+  const SESSION_DATA_URL_CACHE_MAX = 150;
+  const sessionDataUrlCache = new Map();
+
+  function cacheSessionDataUrl(url, dataUrl) {
+    if (!url || !dataUrl || dataUrl.length > 1.5 * 1024 * 1024) return;
+    if (sessionDataUrlCache.has(url)) sessionDataUrlCache.delete(url);
+    sessionDataUrlCache.set(url, dataUrl);
+    while (sessionDataUrlCache.size > SESSION_DATA_URL_CACHE_MAX) {
+      const oldest = sessionDataUrlCache.keys().next().value;
+      sessionDataUrlCache.delete(oldest);
+    }
+  }
 
   const BROKEN_IMG_PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80">' +
@@ -172,9 +184,20 @@
     }
 
     const dataUrlMap = {};
-    if (urlSet.size > 0) {
-      report(`正在无损内联 ${urlSet.size} 张图片...`);
-      Object.assign(dataUrlMap, await root.LShotAPI.fetchImagesAsDataUrls(Array.from(urlSet)));
+    const uncachedUrls = [];
+    for (const u of urlSet) {
+      const hit = sessionDataUrlCache.get(u);
+      if (hit) dataUrlMap[u] = hit;
+      else uncachedUrls.push(u);
+    }
+
+    if (uncachedUrls.length > 0) {
+      report(`正在无损内联 ${uncachedUrls.length} 张图片...`);
+      const fetched = await root.LShotAPI.fetchImagesAsDataUrls(uncachedUrls);
+      for (const [u, d] of Object.entries(fetched)) {
+        dataUrlMap[u] = d;
+        cacheSessionDataUrl(u, d);
+      }
     }
     if (blobUrls.size > 0) {
       await Promise.all(Array.from(blobUrls).map(async (bUrl) => {
