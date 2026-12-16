@@ -138,6 +138,51 @@
     ].join('');
   }
 
+  function computeSmartSlices(stageEl, totalHeight, targetSliceHeight) {
+    const stageRect = stageEl.getBoundingClientRect();
+    const scaleFactor = (stageRect.height && stageEl.offsetHeight)
+      ? (stageEl.offsetHeight / stageRect.height)
+      : 1;
+
+    // Collect clean horizontal break Y positions (bottom edges of blocks & table rows)
+    const breakYs = new Set([0, totalHeight]);
+    const candidates = stageEl.querySelectorAll(
+      '.lshot-header, .lshot-post, .lshot-cooked > *, .lshot-cooked tr, .lshot-solved, .lshot-reactions, .lshot-boosts, .lshot-post-links, .lshot-topic-map'
+    );
+    for (const el of candidates) {
+      const r = el.getBoundingClientRect();
+      const y = Math.round((r.bottom - stageRect.top) * scaleFactor);
+      if (y > 40 && y < totalHeight - 20) {
+        breakYs.add(y);
+      }
+    }
+    const sortedBreaks = Array.from(breakYs).sort((a, b) => a - b);
+
+    const slices = [];
+    let startY = 0;
+    const minSliceHeight = Math.round(targetSliceHeight * 0.45);
+
+    while (startY < totalHeight) {
+      if (totalHeight - startY <= targetSliceHeight + 120) {
+        slices.push({ y: startY, h: totalHeight - startY });
+        break;
+      }
+      const idealEnd = startY + targetSliceHeight;
+      let chosenEnd = idealEnd;
+      // Pick the largest safe break <= idealEnd that keeps at least minSliceHeight
+      for (let i = sortedBreaks.length - 1; i >= 0; i--) {
+        const bp = sortedBreaks[i];
+        if (bp <= idealEnd && bp >= startY + minSliceHeight) {
+          chosenEnd = bp;
+          break;
+        }
+      }
+      slices.push({ y: startY, h: chosenEnd - startY });
+      startY = chosenEnd;
+    }
+    return slices;
+  }
+
   /**
    * Renders a live stage DOM element into one or more PNG Blobs.
    * @param {HTMLElement} stageEl - The live rendered `.lshot-stage` element (measured in-DOM)
@@ -260,13 +305,12 @@
       };
     }
 
-    // Multi-slice export
+    // Multi-slice export (snapped to clean block/row boundaries)
+    const slices = computeSmartSlices(stageEl, height, sliceCssHeight);
     const blobs = [];
-    const totalSlices = Math.ceil(height / sliceCssHeight);
-    for (let i = 0; i < totalSlices; i++) {
-      report(`正在分段渲染 (${i + 1}/${totalSlices})...`);
-      const sy = i * sliceCssHeight;
-      const sh = Math.min(sliceCssHeight, height - sy);
+    for (let i = 0; i < slices.length; i++) {
+      report(`正在分段渲染 (${i + 1}/${slices.length})...`);
+      const { y: sy, h: sh } = slices[i];
 
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(width * effectiveScale);

@@ -599,6 +599,13 @@
         padding: 7px 10px;
         border: 1px solid var(--primary-low);
         text-align: left;
+        overflow-wrap: break-word;
+        word-break: normal;
+        vertical-align: top;
+      }
+      .lshot-cooked td a, .lshot-cooked td code {
+        overflow-wrap: anywhere;
+        word-break: break-all;
       }
       .lshot-cooked th {
         background: var(--primary-very-low);
