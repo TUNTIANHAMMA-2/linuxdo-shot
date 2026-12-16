@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>LINUX DO 原生极简截图预览 - LINUX DO</title>
+  <link rel="stylesheet" href="../src/content/inject.css" />
+  <style>
+    /* Simulate LINUX DO (Discourse) native :root CSS tokens */
+    :root {
+      --secondary: #ffffff;
+      --primary: #222222;
+      --primary-very-high: #434343;
+      --primary-high: #4d4d4d;
+      --primary-medium: #646464;
+      --primary-low-mid: #919191;
+      --primary-low: #e9e9e9;
+      --primary-very-low: #f8f8f8;
+      --tertiary: #0088cc;
+      --tertiary-high: #006699;
+      --tertiary-low: #e1f2fa;
+      --tertiary-very-low: #f0f8fc;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --heading-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --base-font-size: 15px;
+      --line-height-medium: 1.4;
+      --line-height-large: 1.65;
+      --d-border-radius: 4px;
+      --d-button-border-radius: 4px;
+    }
+    body {
+      margin: 0;
+      padding: 28px 20px 60px;
+      background: var(--secondary);
+      font-family: var(--font-family);
+      color: var(--primary);
+      font-size: var(--base-font-size);
+    }
+    .mock-container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    #topic-title {
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--primary-low);
+      margin-bottom: 16px;
+    }
+    #topic-title h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-family: var(--heading-font-family);
+    }
+    #topic-title h1 a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .badge-category__wrapper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 8px;
+      font-size: 13px;
+      color: var(--primary-high);
+    }
+    .discourse-tags { display: inline-flex; gap: 6px; }
+    .discourse-tag {
+      background: var(--primary-very-low);
+      padding: 1px 7px;
+      border-radius: var(--d-border-radius);
+      font-size: 12px;
+      color: var(--primary-medium);
+    }
+    .topic-post {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--primary-low);
+    }
+    .topic-post article.row {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 14px;
+    }
+    .topic-avatar img.avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+    }
+    .topic-meta-data {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .topic-meta-data .names a {
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+      margin-right: 6px;
+    }
+    .topic-meta-data .post-infos a {
+      color: var(--primary-low-mid);
+      text-decoration: none;
+    }
+    .post-controls {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .post-controls .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mock-btn {
+      font-size: 13px;
+      color: var(--primary-low-mid);
+      padding: 4px 6px;
+    }
+    pre {
+      background: var(--primary-very-low);
+      border: 1px solid var(--primary-low);
+      padding: 12px;
+      border-radius: var(--d-border-radius);
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="mock-container">
+    <div id="topic-title">
+      <h1><a class="fancy-title" href="/t/topic/998877">LINUX DO 极简白底帖子截图导出效果预览</a></h1>
+      <span class="badge-category__wrapper" style="--category-badge-color:#0088cc">
+        <span class="badge-category__name">开发调优</span>
+      </span>
+      <div class="discourse-tags">
+        <a class="discourse-tag">浏览器插件</a>
+        <a class="discourse-tag">开源</a>
+      </div>
+    </div>
+
+    <div class="post-stream">
+      <div id="post_1" class="topic-post" data-post-id="1001" data-post-number="1">
+        <article class="row" data-post-id="1001" data-post-number="1">
+          <div class="topic-avatar">
+            <img class="avatar" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Crect width='96' height='96' rx='48' fill='%23e9e9e9'/%3E%3Ctext x='48' y='59' text-anchor='middle' font-size='38' font-family='sans-serif' fill='%234d4d4d'%3EA%3C/text%3E%3C/svg%3E" alt="avatar" />
+          </div>
+          <div class="topic-body">
+            <div class="topic-meta-data">
+              <div class="names">
+                <span class="full-name"><a href="#">开发者甲</a></span>
+                <span class="username"><a href="#">dev_a</a></span>
+              </div>
+              <div class="post-infos">
+                <span class="post-date"><a class="post-date" title="发布日期" href="/t/topic/998877/1"><span class="relative-date" title="2026年12月15日 11:30" data-time="1797305400000">23 小时</span></a></span>
+              </div>
+            </div>
+            <div class="regular contents">
+              <div class="cooked">
+                <p>导出结果直接使用纯白底（<code>#ffffff</code>）和 LINUX DO 页面原生的 Discourse CSS tokens，不添加任何多余装饰、图标或二维码。</p>
+                <aside class="quote">
+                  <div class="title">引用内容</div>
+                  <blockquote><p>点击右下角操作栏中的「截图」按钮即可预览并导出高清 PNG。</p></blockquote>
+                </aside>
+                <pre><code class="lang-javascript"><span class="hljs-keyword">const</span> tokens = <span class="hljs-title">readNativeTokens</span>(document);
+<span class="hljs-comment">// 直接继承页面 :root 中的 --primary / --tertiary / --font-family</span></code></pre>
+              </div>
+            </div>
+            <section class="post-controls">
+              <div class="actions">
+                <span class="mock-btn">赞</span>
+                <span class="mock-btn">分享</span>
+              </div>
+            </section>
+            <div class="discourse-boosts__list" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+              <button type="button" class="discourse-boosts__bubble --actionable" style="display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border:none;border-radius:999px;background:#f8f8f8;font-size:12px;">
+                <img class="avatar" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='24' fill='%23ffb003'/%3E%3C/svg%3E" width="18" height="18" style="border-radius:50%" />
+                <span class="discourse-boosts__cooked"><p>干净简洁，好评</p></span>
+              </button>
+              <button type="button" class="discourse-boosts__bubble --actionable" style="display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border:none;border-radius:999px;background:#f8f8f8;font-size:12px;">
+                <img class="avatar" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='24' fill='%230088cc'/%3E%3C/svg%3E" width="18" height="18" style="border-radius:50%" />
+                <span class="discourse-boosts__cooked"><p>深度思考中</p></span>
+              </button>
+              <button type="button" class="discourse-boosts__bubble --actionable" style="display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border:none;border-radius:999px;background:#f8f8f8;font-size:12px;">
+                <img class="avatar" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='24' fill='%231c1c1e'/%3E%3C/svg%3E" width="18" height="18" style="border-radius:50%" />
+                <span class="discourse-boosts__cooked"><p>深度思考中</p></span>
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div id="post_2" class="topic-post" data-post-id="1002" data-post-number="2">
+        <article class="row" data-post-id="1002" data-post-number="2">
+          <div class="topic-avatar">
+            <img class="avatar" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Crect width='96' height='96' rx='48' fill='%23e1f2fa'/%3E%3Ctext x='48' y='59' text-anchor='middle' font-size='38' font-family='sans-serif' fill='%23006699'%3EB%3C/text%3E%3C/svg%3E" alt="avatar" />
+          </div>
+          <div class="topic-body">
+            <div class="topic-meta-data">
+              <div class="names">
+                <span class="full-name"><a href="#">开发者乙</a></span>
+                <span class="username"><a href="#">dev_b</a></span>
+              </div>
+              <div class="post-infos">
+                <span class="post-date"><a href="/t/topic/998877/2"><span class="relative-date" data-time="1797384600000">2026-12-16 09:30</span></a></span>
+              </div>
+            </div>
+            <div class="regular contents">
+              <div class="cooked">
+                <p>干净简洁，就像帖子原本的排版一样，支持多楼层合并导出也很实用。</p>
+              </div>
+            </div>
+            <section class="post-controls">
+              <div class="actions">
+                <span class="mock-btn">赞</span>
+                <span class="mock-btn">分享</span>
+              </div>
+            </section>
+          </div>
+        </article>
+      </div>
+      <div class="timeline-container" style="position:fixed;right:24px;bottom:80px;">
+        <div class="timeline-footer-controls" style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="mock-btn">回复</button>
+          <button type="button" class="mock-btn">通知</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../src/shared/browser-api.js"></script>
+  <script src="../src/shared/native-tokens.js"></script>
+  <script src="../src/content/extractor.js"></script>
+  <script>
+    window.LShotExtractor.isTopicPage = () => true;
+    window.LShotExtractor.parseTopicId = () => '998877';
+  </script>
+  <script src="../src/content/card-builder.js"></script>
+  <script src="../src/content/renderer.js"></script>
+  <script src="../src/content/studio.js"></script>
+  <script src="../src/content/content.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "LINUX DO 帖子截图",
+  "short_name": "LINUX DO Shot",
+  "version": "1.0.0",
+  "description": "在 LINUX DO (linux.do) 帖子界面导出简洁纯白底、还原原生排版的帖子截图，支持 Chrome 与 Firefox。",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://linux.do/*",
+    "https://*/*",
+    "http://*/*"
+  ],
+  "action": {
+    "default_title": "LINUX DO 帖子截图",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://linux.do/*"
+      ],
+      "js": [
+        "shared/browser-api.js",
+        "shared/native-tokens.js",
+        "content/extractor.js",
+        "content/card-builder.js",
+        "content/renderer.js",
+        "content/studio.js",
+        "content/content.js"
+      ],
+      "css": [
+        "content/inject.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

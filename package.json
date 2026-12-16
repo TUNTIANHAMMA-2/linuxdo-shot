@@ -1,0 +1,11 @@
+{
+  "name": "linuxdo-shot",
+  "version": "1.0.0",
+  "description": "LINUX DO 极简原生帖子截图导出插件（支持 Chrome/Edge 与 Firefox）",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/generate-icons.mjs && node scripts/build.mjs",
+    "test": "node test/run-tests.mjs"
+  }
+}

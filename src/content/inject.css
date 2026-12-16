@@ -1,0 +1,98 @@
+/**
+ * Minimal native LINUX DO (Discourse) styles for:
+ *   1. Single native square icon button in .timeline-footer-controls (next to reply & bell)
+ *   2. Minimal per-floor checkbox & subtle left border when export selection mode is active
+ */
+
+/* Single native icon button in Discourse topic timeline footer (matches reply & bell) */
+.lshot-timeline-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 !important;
+  border: 1px solid var(--primary-low-mid, #bdbdbd);
+  background: var(--secondary, #ffffff);
+  color: var(--primary-medium, #646464);
+  border-radius: var(--d-button-border-radius, 4px);
+  cursor: pointer;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+.lshot-timeline-btn:hover {
+  background: var(--primary-low, #e9e9e9);
+  color: var(--primary, #222222);
+}
+
+.lshot-timeline-btn.is-active {
+  border-color: var(--primary-low-mid, #919191) !important;
+  background: var(--primary-low, #e9e9e9) !important;
+  color: var(--primary, #222222) !important;
+}
+
+.lshot-timeline-btn.is-active:hover {
+  background: var(--primary-low, #e9e9e9) !important;
+  border-color: var(--primary-medium, #646464) !important;
+  color: var(--primary, #222222) !important;
+}
+
+.lshot-timeline-btn svg,
+.lshot-timeline-btn .d-icon {
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+  display: block !important;
+  color: inherit !important;
+  fill: currentColor !important;
+}
+
+/* Minimal per-floor checkbox (only visible while body.lshot-selecting is active) */
+.lshot-floor-select {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  margin-left: 10px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+body.lshot-selecting .lshot-floor-select {
+  display: inline-flex;
+}
+
+.lshot-floor-select input[type="checkbox"] {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--tertiary, #0088cc);
+  cursor: pointer;
+}
+
+/* Subtle light-gray highlight on selected floors, extended slightly past avatar for breathing room */
+body.lshot-selecting .topic-post {
+  cursor: pointer;
+}
+
+body.lshot-selecting .topic-post .cooked p,
+body.lshot-selecting .topic-post .cooked li,
+body.lshot-selecting .topic-post .cooked h1,
+body.lshot-selecting .topic-post .cooked h2,
+body.lshot-selecting .topic-post .cooked h3,
+body.lshot-selecting .topic-post .cooked h4,
+body.lshot-selecting .topic-post .cooked blockquote,
+body.lshot-selecting .topic-post .cooked pre,
+body.lshot-selecting .topic-post .cooked code {
+  cursor: text;
+}
+
+body.lshot-selecting .topic-post.lshot-post-selected {
+  background-color: var(--primary-very-low, #f8f8f8);
+  box-shadow: -14px 0 0 0 var(--primary-very-low, #f8f8f8), 14px 0 0 0 var(--primary-very-low, #f8f8f8);
+}
+
+body.lshot-selecting {
+  padding-bottom: 72px;
+}

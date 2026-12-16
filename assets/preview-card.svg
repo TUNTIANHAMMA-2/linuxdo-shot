@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440">
+  <rect width="1200" height="440" rx="16" fill="#f8f8f8" stroke="#e9e9e9"/>
+
+  <!-- Step 1: Single Native Trigger -->
+  <g transform="translate(40, 36)">
+    <rect width="346" height="368" rx="12" fill="#ffffff" stroke="#e9e9e9"/>
+    <text x="24" y="40" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="16" font-weight="700" fill="#222222">1. 零打扰的原生入口</text>
+    <text x="24" y="66" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" fill="#646464">只融入右侧时间轴，平时看帖完全隐身</text>
+
+    <!-- Mock Timeline Controls -->
+    <g transform="translate(46, 130)">
+      <rect width="254" height="160" rx="10" fill="#fafafa" stroke="#eeeeee"/>
+      <text x="24" y="34" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13" fill="#919191">1 / 14</text>
+      <line x1="36" y1="48" x2="36" y2="92" stroke="#0088cc" stroke-width="2"/>
+      <g transform="translate(24, 102)">
+        <rect x="0" y="0" width="38" height="38" rx="4" fill="#ffffff" stroke="#bdbdbd"/>
+        <path d="M16 14l-5 5 5 5v-3c4 0 7 1.5 9 4.5-1-4.5-3.5-8.5-9-9.5V14z" fill="#646464"/>
+        <rect x="48" y="0" width="38" height="38" rx="4" fill="#ffffff" stroke="#bdbdbd"/>
+        <path d="M67 12a5 5 0 0 0-5 5v3l-1.5 2h13L72 20v-3a5 5 0 0 0-5-5zm-1.5 11a1.5 1.5 0 0 0 3 0h-3z" fill="#646464"/>
+        <rect x="96" y="0" width="38" height="38" rx="4" fill="#e9e9e9" stroke="#919191"/>
+        <path d="M111 13l-1.2 2H107a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2.8L119 13h-8zm4 3.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z" fill="#222222"/>
+      </g>
+      <text x="176" y="126" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#0088cc">← 一键开启</text>
+    </g>
+  </g>
+
+  <!-- Step 2: Whitespace Floor Selection -->
+  <g transform="translate(427, 36)">
+    <rect width="346" height="368" rx="12" fill="#ffffff" stroke="#e9e9e9"/>
+    <text x="24" y="40" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="16" font-weight="700" fill="#222222">2. 自由滚屏勾选楼层</text>
+    <text x="24" y="66" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" fill="#646464">点空白处即可选中，滚出视口也不丢内容</text>
+
+    <!-- Mock Floor 1 Selected -->
+    <g transform="translate(24, 96)">
+      <rect width="298" height="88" rx="6" fill="#f8f8f8"/>
+      <circle cx="28" cy="28" r="14" fill="#ffb003"/>
+      <rect x="52" y="18" width="64" height="10" rx="3" fill="#222222"/>
+      <rect x="262" y="16" width="16" height="16" rx="3" fill="#0088cc"/>
+      <path d="M266 24l3 3 5-6" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="52" y="42" width="220" height="8" rx="3" fill="#919191"/>
+      <rect x="52" y="58" width="160" height="8" rx="3" fill="#b8b8b8"/>
+    </g>
+
+    <!-- Mock Floor 2 Selected -->
+    <g transform="translate(24, 196)">
+      <rect width="298" height="72" rx="6" fill="#f8f8f8"/>
+      <circle cx="28" cy="26" r="14" fill="#1c1c1e"/>
+      <rect x="52" y="16" width="52" height="10" rx="3" fill="#222222"/>
+      <rect x="262" y="14" width="16" height="16" rx="3" fill="#0088cc"/>
+      <path d="M266 22l3 3 5-6" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="52" y="40" width="190" height="8" rx="3" fill="#919191"/>
+    </g>
+
+    <!-- Mock Bottom Floating Bar -->
+    <g transform="translate(24, 288)">
+      <rect width="298" height="44" rx="8" fill="#ffffff" stroke="#e9e9e9"/>
+      <text x="14" y="27" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#222222">已选 2 楼</text>
+      <rect x="140" y="9" width="42" height="26" rx="4" fill="#ffffff" stroke="#e9e9e9"/>
+      <text x="161" y="26" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5" fill="#222222">预览</text>
+      <rect x="188" y="9" width="42" height="26" rx="4" fill="#ffffff" stroke="#e9e9e9"/>
+      <text x="209" y="26" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5" fill="#222222">复制</text>
+      <rect x="236" y="9" width="52" height="26" rx="4" fill="#0088cc"/>
+      <text x="262" y="26" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5" fill="#ffffff">下载</text>
+    </g>
+  </g>
+
+  <!-- Step 3: Pure White Native Export -->
+  <g transform="translate(814, 36)">
+    <rect width="346" height="368" rx="12" fill="#ffffff" stroke="#e9e9e9"/>
+    <text x="24" y="40" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="16" font-weight="700" fill="#222222">3. 纯白底完整还原</text>
+    <text x="24" y="66" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" fill="#646464">忠实保留互动细节，并清理隐形追踪水印</text>
+
+    <!-- Mock Exported Card -->
+    <g transform="translate(24, 92)">
+      <rect width="298" height="248" rx="8" fill="#ffffff" stroke="#e9e9e9"/>
+      <circle cx="24" cy="24" r="9" fill="#f0f0f0" stroke="#e5e5e5"/>
+      <path d="M16 20 A9 9 0 0 1 32 20 Z" fill="#1c1c1e"/>
+      <path d="M32 28 A9 9 0 0 1 16 28 Z" fill="#ffb003"/>
+      <text x="40" y="28" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#2b2b2d">LINUX DO</text>
+      <rect x="16" y="46" width="210" height="12" rx="3" fill="#222222"/>
+      <rect x="16" y="66" width="46" height="14" rx="3" fill="#f0f8fc"/>
+      <rect x="68" y="66" width="40" height="14" rx="3" fill="#f8f8f8"/>
+      <line x1="16" y1="90" x2="282" y2="90" stroke="#e9e9e9"/>
+      <rect x="16" y="102" width="260" height="8" rx="2" fill="#646464"/>
+      <rect x="16" y="116" width="220" height="8" rx="2" fill="#646464"/>
+      <!-- Solved green mini box -->
+      <rect x="16" y="136" width="266" height="44" rx="4" fill="#ffffff" stroke="#009900"/>
+      <rect x="16" y="136" width="266" height="16" rx="2" fill="#009900"/>
+      <text x="24" y="148" font-family="-apple-system, sans-serif" font-size="10" fill="#ffffff">✓ 已解决</text>
+      <!-- Boost & Stats -->
+      <rect x="16" y="190" width="94" height="18" rx="9" fill="#f8f8f8" stroke="#e9e9e9"/>
+      <rect x="116" y="190" width="84" height="18" rx="9" fill="#f8f8f8" stroke="#e9e9e9"/>
+      <rect x="16" y="216" width="266" height="22" rx="4" fill="#f8f8f8"/>
+    </g>
+  </g>
+</svg>
