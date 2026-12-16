@@ -188,15 +188,21 @@
       controls.appendChild(btn);
     }
 
-    // Match exact dimensions, border, radius, and color of sibling Discourse timeline buttons (reply / bell)
-    // Cache sibling element reference to avoid forced reflows on every DOM mutation
-    const siblingBtn = controls.querySelector('button:not([' + TIMELINE_BTN_ATTR + '])');
+    // Match exact square dimensions, border, radius, and color of sibling icon button (reply / bell),
+    // skipping wide text buttons like "热门回复"
+    const siblingBtns = Array.from(controls.querySelectorAll('button:not([' + TIMELINE_BTN_ATTR + '])'));
+    const siblingBtn = siblingBtns.find((b) => {
+      const r = b.getBoundingClientRect();
+      return r.height >= 24 && r.width <= r.height * 1.35;
+    }) || siblingBtns[0];
+
     if (siblingBtn && siblingBtn !== lastStyledSibling) {
       lastStyledSibling = siblingBtn;
       const rect = siblingBtn.getBoundingClientRect();
       if (rect.height >= 28 && rect.height <= 48) {
-        btn.style.height = `${Math.round(rect.height)}px`;
-        btn.style.width = `${Math.round(rect.width || rect.height)}px`;
+        const side = Math.round(rect.height);
+        btn.style.height = `${side}px`;
+        btn.style.width = `${side}px`;
       }
       if (typeof window.getComputedStyle === 'function') {
         const cs = window.getComputedStyle(siblingBtn);
