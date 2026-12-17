@@ -292,7 +292,40 @@ runTest('extractReactions and extractTopicMap extract native Discourse reactions
   assert.equal(tm.avatars[0], 'https://linux.do/user_avatar/linux.do/a/48/1_2.png');
 });
 
-// 10. Verify renderer safe scale clamping
+// 10. Verify sanitizeCooked preserves <pre><code> inside .codeblock-button-wrapper while removing copy buttons
+runTest('sanitizeCooked preserves code blocks wrapped in .codeblock-button-wrapper', () => {
+  const sandbox = { URL };
+  sandbox.globalThis = sandbox;
+  vm.runInNewContext(
+    fs.readFileSync(path.join(ROOT, 'src/content/extractor.js'), 'utf8'),
+    sandbox
+  );
+
+  let removedCopyBtn = false;
+  let removedWrapper = false;
+  const copyBtnEl = { remove: () => { removedCopyBtn = true; } };
+  const wrapperEl = { remove: () => { removedWrapper = true; } };
+  const fakeClone = {
+    innerHTML: '<div class="codeblock-button-wrapper"><pre><code>PGP BLOCK</code></pre></div>',
+    childNodes: [],
+    querySelectorAll: (sel) => {
+      if (sel.includes('.codeblock-button-wrapper') && !sel.includes('>')) return [wrapperEl];
+      if (sel.includes('.codeblock-buttons')) return [copyBtnEl];
+      return [];
+    },
+  };
+  const fakeCooked = {
+    cloneNode: () => fakeClone,
+    querySelectorAll: () => [],
+  };
+
+  const out = sandbox.LShotExtractor.sanitizeCooked(fakeCooked, {}, {}, 'https://linux.do/t/topic/1');
+  assert.equal(removedCopyBtn, true, 'Copy buttons should be removed');
+  assert.equal(removedWrapper, false, '.codeblock-button-wrapper must NOT be removed');
+  assert.ok(out.includes('<pre><code>PGP BLOCK</code></pre>'));
+});
+
+// 11. Verify renderer safe scale clamping
 runTest('Renderer safely clamps ultra-tall posts within browser canvas limits', () => {
   const sandbox = {};
   sandbox.globalThis = sandbox;

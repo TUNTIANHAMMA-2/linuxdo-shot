@@ -563,6 +563,12 @@
         background: var(--primary-very-low);
         color: var(--primary);
       }
+      .lshot-cooked .codeblock-button-wrapper {
+        margin: 12px 0;
+      }
+      .lshot-cooked .codeblock-button-wrapper > pre {
+        margin: 0;
+      }
       .lshot-cooked pre {
         margin: 12px 0;
         padding: 12px 14px;
