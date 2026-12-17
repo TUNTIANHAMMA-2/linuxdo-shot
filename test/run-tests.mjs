@@ -329,7 +329,41 @@ runTest('sanitizeCooked preserves code blocks wrapped in .codeblock-button-wrapp
   assert.ok(out.includes('<pre><code>PGP BLOCK</code></pre>'));
 });
 
-// 11. Verify renderer safe scale clamping
+// 11. Verify extractPost scopes author lookup to its own .topic-meta-data (no cross-quote name leak)
+runTest('extractPost does not steal .full-name from nested quote/reply blocks', () => {
+  const sandbox = { URL };
+  sandbox.globalThis = sandbox;
+  vm.runInNewContext(
+    fs.readFileSync(path.join(ROOT, 'src/content/extractor.js'), 'utf8'),
+    sandbox
+  );
+
+  const ownNames = {
+    querySelector: (sel) => (sel.includes('.username') ? { textContent: 'ylvbase', getAttribute: () => 'ylvbase' } : null),
+  };
+  const ownMeta = {
+    querySelector: (sel) => (sel === '.names' ? ownNames : null),
+  };
+  const mockPost = {
+    id: 'post_49',
+    matches: () => false,
+    getAttribute: () => '49',
+    querySelectorAll: () => [],
+    querySelector: (sel) => {
+      if (sel.includes('.topic-meta-data')) return ownMeta;
+      if (sel.includes('.cooked')) return { textContent: 'reply body', cloneNode: () => ({ innerHTML: '<p>reply body</p>', childNodes: [], querySelectorAll: () => [] }), querySelectorAll: () => [] };
+      // If code wrongly queried postEl for .names .full-name a, return a leaked name!
+      if (sel.includes('.full-name')) return { textContent: '吹水命师' };
+      return null;
+    },
+  };
+
+  const snap = sandbox.LShotExtractor.extractPost(mockPost, {}, {}, { href: 'https://linux.do/t/topic/3370992/49', origin: 'https://linux.do', pathname: '/t/topic/3370992/49' });
+  assert.equal(snap.displayName, 'ylvbase');
+  assert.equal(snap.username, 'ylvbase');
+});
+
+// 12. Verify renderer safe scale clamping
 runTest('Renderer safely clamps ultra-tall posts within browser canvas limits', () => {
   const sandbox = {};
   sandbox.globalThis = sandbox;

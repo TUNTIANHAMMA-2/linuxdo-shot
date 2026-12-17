@@ -714,7 +714,8 @@
     const postId = article.getAttribute('data-post-id') || postEl.getAttribute?.('data-post-id') || String(postNumber);
 
     const cookedEl = postEl.querySelector('.regular.contents .cooked, .cooked');
-    const metaEl = postEl.querySelector('.topic-meta-data, .names');
+    const metaEl = postEl.querySelector('.topic-body > .topic-meta-data')
+      || postEl.querySelector('.topic-meta-data');
     // Guard against Discourse virtual-scroll cloaked placeholders
     if (!cookedEl && !metaEl) {
       return null;
@@ -726,13 +727,12 @@
       avatarUrl = avatarUrl.replace(/\/(\d+)\/(\d+_\d+\.)/, '/96/$2');
     }
 
-    const fullNameEl = postEl.querySelector(
-      '.topic-meta-data .names .full-name a, .topic-meta-data .names .first.full-name a, .names .full-name a'
-    );
-    const usernameEl = postEl.querySelector(
-      '.topic-meta-data .names .username a, .topic-meta-data .names .first.username a, .names .username a, .names a[data-user-card]'
-    );
-    const userTitleEl = postEl.querySelector('.topic-meta-data .names .user-title, .names .user-title');
+    // Strictly scope author lookup to THIS post's own .topic-meta-data .names
+    // so a post without .full-name can NEVER steal a name from a nested quote or reply preview
+    const namesEl = metaEl ? (metaEl.querySelector('.names') || metaEl) : null;
+    const fullNameEl = namesEl?.querySelector('.full-name a, .first.full-name a') || null;
+    const usernameEl = namesEl?.querySelector('.username a, .first.username a, a[data-user-card]') || null;
+    const userTitleEl = namesEl?.querySelector('.user-title') || null;
 
     const username = (usernameEl?.textContent || usernameEl?.getAttribute('data-user-card') || '').trim().replace(/^@/, '');
     const displayName = (fullNameEl?.textContent || '').trim() || username || '匿名用户';

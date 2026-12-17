@@ -144,14 +144,16 @@
       ? (stageEl.offsetHeight / stageRect.height)
       : 1;
 
-    // Collect clean horizontal break Y positions (bottom edges of blocks & table rows)
+    // Collect safe horizontal cut points in the whitespace gap BELOW each block/row/list-item
     const breakYs = new Set([0, totalHeight]);
     const candidates = stageEl.querySelectorAll(
-      '.lshot-header, .lshot-post, .lshot-cooked > *, .lshot-cooked tr, .lshot-solved, .lshot-reactions, .lshot-boosts, .lshot-post-links, .lshot-topic-map'
+      '.lshot-header, .lshot-post, .lshot-author, .lshot-cooked > *, .lshot-cooked li, .lshot-cooked tr, .lshot-solved, .lshot-reactions, .lshot-boosts, .lshot-post-links, .lshot-topic-map'
     );
     for (const el of candidates) {
       const r = el.getBoundingClientRect();
-      const y = Math.round((r.bottom - stageRect.top) * scaleFactor);
+      // Place cut in the margin gap below the element (+5px buffer) so text descenders are never grazed
+      const rawBottom = (r.bottom - stageRect.top) * scaleFactor;
+      const y = Math.min(totalHeight, Math.round(rawBottom + 5));
       if (y > 40 && y < totalHeight - 20) {
         breakYs.add(y);
       }
@@ -305,21 +307,33 @@
       };
     }
 
-    // Multi-slice export (snapped to clean block/row boundaries)
+    // Multi-slice export (snapped to clean block/row gaps with comfortable top/bottom white margins)
     const slices = computeSmartSlices(stageEl, height, sliceCssHeight);
     const blobs = [];
     for (let i = 0; i < slices.length; i++) {
       report(`正在分段渲染 (${i + 1}/${slices.length})...`);
       const { y: sy, h: sh } = slices[i];
+      const padTop = i > 0 ? 24 : 0;
+      const padBottom = i < slices.length - 1 ? 24 : 0;
+      const outH = sh + padTop + padBottom;
 
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(width * effectiveScale);
-      canvas.height = Math.round(sh * effectiveScale);
+      canvas.height = Math.round(outH * effectiveScale);
       const ctx = canvas.getContext('2d');
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       ctx.scale(effectiveScale, effectiveScale);
-      ctx.drawImage(renderedImg, 0, -sy, width, height);
+
+      // Fill clean pure white background and clip strictly to the slice region
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, outH);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, padTop, width, sh);
+      ctx.clip();
+      ctx.drawImage(renderedImg, 0, padTop - sy, width, height);
+      ctx.restore();
 
       blobs.push(await canvasToBlob(canvas));
     }
