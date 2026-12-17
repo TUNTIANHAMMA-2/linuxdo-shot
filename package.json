@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/generate-icons.mjs && node scripts/build.mjs",
+    "pack": "npm run build && node scripts/pack.mjs",
     "test": "node test/run-tests.mjs"
   }
 }

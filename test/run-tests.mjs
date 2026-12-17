@@ -339,6 +339,32 @@ runTest('Renderer safely clamps ultra-tall posts within browser canvas limits', 
   assert.ok(clamped <= 1.5 && clamped >= 1);
 });
 
+// 12. Verify release ZIPs (if present) contain only POSIX forward-slash paths (AMO compliant)
+runTest('Release ZIP archives use forward slashes only (no Windows backslashes)', () => {
+  for (const target of ['chrome', 'firefox']) {
+    const zipPath = path.join(ROOT, 'release', `linuxdo-shot-${target}-v1.0.0.zip`);
+    if (!fs.existsSync(zipPath)) continue;
+    const buf = fs.readFileSync(zipPath);
+    // Scan all local file headers (PK\x03\x04)
+    let pos = 0;
+    let count = 0;
+    while (pos < buf.length - 30) {
+      if (buf.readUInt32LE(pos) === 0x04034b50) {
+        const nameLen = buf.readUInt16LE(pos + 26);
+        const extraLen = buf.readUInt16LE(pos + 28);
+        const compSize = buf.readUInt32LE(pos + 18);
+        const name = buf.subarray(pos + 30, pos + 30 + nameLen).toString('utf8');
+        assert.ok(!name.includes('\\'), `Backslash found in ${zipPath}: ${name}`);
+        count++;
+        pos += 30 + nameLen + extraLen + compSize;
+      } else {
+        break;
+      }
+    }
+    assert.ok(count >= 10, `Expected >= 10 entries in ${zipPath}, got ${count}`);
+  }
+});
+
 if (!process.exitCode) {
   console.log('\nAll tests passed!');
 }
