@@ -57,6 +57,10 @@ for (const target of ['chrome', 'firefox']) {
     } else {
       assert.deepEqual(manifest.background.scripts, ['background/background.js']);
       assert.ok(manifest.browser_specific_settings?.gecko?.id);
+      assert.deepEqual(
+        manifest.browser_specific_settings?.gecko?.data_collection_permissions?.required,
+        ['none']
+      );
       assert.ok(fs.existsSync(path.join(dir, manifest.background.scripts[0])));
     }
 
